@@ -52,6 +52,43 @@ GET /index.html HTTP/1.1\r\nHost
 HTTP/1.1 200 OK\r\n\r\n
 ```
 
+## tar-rs
+
+* May 16, 2015
+ * @frewsxcv
+ * commit hash: 9e1b9b4928b93df47a2de80bfb0aab654af1a6d5
+ * Finished
+
+### Code
+
+```rust
+#![feature(plugin)]
+#![plugin(afl_coverage_plugin)]
+
+extern crate afl_coverage;
+
+extern crate tar;
+
+use std::io::{self, Read, Cursor};
+
+
+fn main() {
+    let mut input = String::new();
+    let result = io::stdin().read_to_string(&mut input);
+    if result.is_ok() {
+        let cursor = Cursor::new(input.as_bytes());
+        let archive = tar::Archive::new(cursor);
+        if let Ok(files) = archive.files() {
+            for file_result in files {
+                if let Ok(file) = file_result {
+                    let _ = file.size();
+                }
+            }
+        }
+    }
+}
+```
+
 ## xml-rs
 
 * May 13, 2015
