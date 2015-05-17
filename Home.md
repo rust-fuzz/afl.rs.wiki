@@ -52,6 +52,35 @@ GET /index.html HTTP/1.1\r\nHost
 HTTP/1.1 200 OK\r\n\r\n
 ```
 
+## serde
+
+* May 16, 2015
+ * @frewsxcv
+ * commit hash: ee45eb834080c12afc2e9c007eb2f007346573ca
+ * Encountered bug
+
+```
+#![feature(plugin)]
+#![plugin(afl_coverage_plugin)]
+
+extern crate afl_coverage;
+
+extern crate serde;
+
+use std::io::{self, Read, Cursor};
+
+use serde::json::{self, Value};
+
+
+fn main() {
+    let mut input = String::new();
+    let result = io::stdin().read_to_string(&mut input);
+    if result.is_ok() {
+        let _: Result<Value, _> = json::from_str(&input);
+    }
+}
+```
+
 ## tar-rs
 
 * May 16, 2015
