@@ -155,3 +155,40 @@ fn main() {
 <![<CDATA[C%Ada b="c":]]]>
 <a b="c">d</a>
 ```
+
+## rust-asn1
+
+```rust
+#![feature(core, std_misc)]
+#![feature(plugin)]
+#![plugin(afl_coverage_plugin)]
+
+extern crate afl_coverage;
+
+use std::io::{self, Read, Cursor};
+use std::{env, rt, intrinsics, any};
+
+extern crate asn1;
+
+fn main() {
+    fn crash(_msg: &(any::Any + Send), _file: &'static str, _line: u32) {
+        unsafe {
+            intrinsics::abort();
+        }
+    }
+
+    unsafe { rt::unwind::register(crash); }
+
+    let mut input = vec![];
+    let result = io::stdin().read_to_end(&mut input);
+
+    let result = asn1::from_vec(input, |d| {
+        return d.read_sequence(|d| {;
+            Ok((try!(d.read_int::<i64>()),
+                try!(d.read_octet_string()),
+                try!(d.read_object_identifier()),
+                try!(d.read_bool())))
+        });
+    });
+}
+```
