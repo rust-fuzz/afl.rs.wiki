@@ -192,3 +192,34 @@ fn main() {
     });
 }
 ```
+
+## flac
+
+* 2016-01-26: found a crash
+
+```rust
+#![feature(plugin)]
+#![plugin(afl_coverage_plugin)]
+
+extern crate afl_coverage;
+
+extern crate flac;
+
+use std::io::{self, Read, Cursor};
+use flac::{ByteStream, Stream};
+
+fn main() {
+    let mut input = String::new();
+    let result = io::stdin().read_to_string(&mut input);
+    if result.is_ok() {
+        let s = Stream::<ByteStream>::from_buffer(input.as_bytes());
+        if let Ok(mut stream) = s {
+            let _ = stream.info();
+            let _ = stream.metadata();
+            let mut iter = stream.iter();
+            while iter.next().is_some() {
+            }
+        }
+    }
+}
+```
