@@ -223,3 +223,29 @@ fn main() {
     }
 }
 ```
+
+# cssparser
+
+* 2016-01-27: finished, no crashes
+
+```rust
+#![feature(plugin)]
+#![plugin(afl_coverage_plugin)]
+
+extern crate afl_coverage;
+
+extern crate cssparser;
+
+use std::io::{self, Read, Cursor};
+use cssparser::Parser;
+
+fn main() {
+    let mut input = String::new();
+    let result = io::stdin().read_to_string(&mut input);
+    if result.is_ok() {
+        let mut parser = Parser::new(&input);
+        while parser.next_including_whitespace_and_comments().is_ok() {
+        }
+    }
+}
+```
